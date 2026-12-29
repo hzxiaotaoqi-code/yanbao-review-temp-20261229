@@ -1,0 +1,23 @@
+name: expire-temporary-mirror
+on:
+  schedule:
+    - cron: '5 9 31 12 *'   # 2026-12-31 09:05 UTC = 17:05 Asia/Shanghai
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace site with expired notice and remove encrypted data
+        run: |
+          cat > index.html <<'EOF'
+          <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>链接已过期</title><style>body{margin:0;background:#f4f1e8;color:#1d2b27;font-family:"Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}.box{background:#fbfaf5;border:1px solid #d9d5c6;border-radius:16px;padding:38px 44px;text-align:center;box-shadow:0 14px 36px rgba(35,50,43,.09)}h1{font-family:Georgia,"Songti SC",serif;font-weight:600}</style></head><body><div class="box"><h1>链接已过期</h1><p>该临时镜像有效期至 2026-12-31 17:00（北京时间），现已失效。</p></div></body></html>
+          EOF
+          rm -rf data static .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "expire temporary mirror and remove encrypted data"
+          git push
